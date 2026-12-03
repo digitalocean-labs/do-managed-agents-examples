@@ -1,0 +1,70 @@
+# Agent spec for DigitalOcean Managed Agents (flat agents.yaml format).
+#
+#   doctl harness-runtime validate agents.yaml
+#   doctl harness-runtime create agents.yaml --secret HARNESS_INFERENCE_API_KEY=@$HOME/.inference_key
+#
+# Before the first deploy, replace the two values marked CHANGE ME. `subdir`
+# is already set: this example lives in the crewai/ folder of the repository.
+
+name: my-research-crew          # session names are unique per team
+agent: crewai
+template: crewai
+size: mars-2vcpu-4gb
+
+crewai:
+  framework:
+    repo: https://github.com/<your-org>/<your-repo>.git        # CHANGE ME: your copy of this repository
+    repo_sha: "0000000000000000000000000000000000000000"         # CHANGE ME: output of `git rev-parse HEAD` after you push
+    subdir: crewai                   # the folder holding crewai.json
+    # object: research_crew.crew:crew  # names the Crew directly, skipping crewai.json
+
+  # The Crew's kickoff inputs. Every {placeholder} in research_crew/crew.py is
+  # declared here, and every turn is checked against this schema before it
+  # reaches the Crew. A turn's prompt text fills prompt_key; the defaults fill
+  # everything a turn leaves out.
+  inputs:
+    prompt_key: topic
+    defaults:
+      audience: software engineers
+      max_facts: 3
+      include_sources: true
+    schema:
+      topic:           {type: string, required: true}
+      audience:        {type: string}
+      max_facts:       {type: integer}
+      include_sources: {type: boolean}
+
+# Read by research_crew/crew.py through os.environ. Any OpenAI-compatible
+# endpoint works: DigitalOcean Inference, OpenAI, or your own gateway.
+env:
+  HARNESS_INFERENCE_BASE_URL: https://inference.do-ai.run/v1
+  HARNESS_INFERENCE_MODEL: anthropic-claude-4.5-sonnet
+  CREWAI_DISABLE_TELEMETRY: "true"   # CrewAI sends anonymous usage data unless this is set
+
+secrets:
+  HARNESS_INFERENCE_API_KEY:
+    source: tenantSecret          # filled at create with --secret HARNESS_INFERENCE_API_KEY=@path
+  # Only if your repository is private:
+  # GITHUB_TOKEN: oauth/github    # after `doctl harness-runtime auth github`
+
+# Action Gateway: DigitalOcean's managed tool catalog. Uncomment this block and
+# research_crew/tools.py hands the tools to the researcher (requirements.txt
+# already installs crewai-tools[mcp]). Every tool the Crew calls by name must be in both
+# tools and preload_tools, with an allow rule. Slugs are provider-qualified
+# (exa_web_search, not web_search).
+# tools:
+#   - do.actions:
+#       tools: [exa_web_search]
+#       preload_tools: [exa_web_search]
+# permissions:
+#   default: deny
+#   rules:
+#     - tool: do.actions/exa_web_search
+#       action: allow
+
+# Absent means unrestricted egress. To lock it down, list every host the Crew
+# calls, including your model endpoint and the Python package index:
+# egress:
+#   - inference.do-ai.run
+#   - pypi.org
+#   - files.pythonhosted.org

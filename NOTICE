@@ -1,0 +1,4 @@
+do-managed-agents-examples
+Copyright 2026 DigitalOcean, LLC
+Licensed under the Apache License 2.0 (see LICENSE).
+This repository does not contain or redistribute third-party software. Dependencies named in each example's requirements.txt (including crewai, langchain and langgraph) are installed from PyPI under their own licenses.

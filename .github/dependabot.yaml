@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # crewai/requirements.txt pins crewai and crewai-tools to one identical
+  # version, and the crewai image runs that same crewai version. Group them so
+  # Dependabot proposes them together, and keep them in lockstep:
+  # crewai/tests/test_crew.py (test_crewai_tools_matches_crewai_pin) fails CI
+  # when the two pins differ, so a lone bump of either one cannot merge.
+  - package-ecosystem: pip
+    directory: /crewai
+    schedule:
+      interval: weekly
+    groups:
+      crewai:
+        patterns:
+          - "crewai"
+          - "crewai-tools"
+
+  - package-ecosystem: pip
+    directory: /langgraph
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

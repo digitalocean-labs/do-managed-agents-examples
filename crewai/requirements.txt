@@ -1,0 +1,9 @@
+# Installed by the platform at session boot (pip install -r requirements.txt).
+# The crewai image pins crewai==1.15.11; keep this pin in step so pip doesn't
+# replace the version the platform's mediator runs against.
+crewai==1.15.11
+
+# Action Gateway tools (research_crew/tools.py). Installed always, used only
+# when agents.yaml attaches the gateway. crewai-tools must match the crewai
+# version above exactly.
+crewai-tools[mcp]==1.15.11

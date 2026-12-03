@@ -1,0 +1,47 @@
+# Agent spec for DigitalOcean Managed Agents (flat agents.yaml format).
+#
+#   doctl harness-runtime validate agents.yaml
+#   doctl harness-runtime create agents.yaml --secret HARNESS_INFERENCE_API_KEY=@$HOME/.inference_key
+#
+# Before the first deploy, replace the two values marked CHANGE ME. `subdir`
+# is already set: this example lives in the langgraph/ folder of the repository.
+
+name: my-langgraph-agent        # session names are unique per team
+agent: langgraph
+template: langgraph
+size: mars-2vcpu-4gb
+
+langgraph:
+  framework:
+    repo: https://github.com/<your-org>/<your-repo>.git        # CHANGE ME: your copy of this repository
+    repo_sha: "0000000000000000000000000000000000000000"         # CHANGE ME: output of `git rev-parse HEAD` after you push
+    subdir: langgraph          # the folder holding langgraph.json
+
+# Read by my_agent/agent.py through os.environ. Any OpenAI-compatible endpoint
+# works: DigitalOcean Inference, OpenAI, or your own gateway.
+env:
+  HARNESS_INFERENCE_BASE_URL: https://inference.do-ai.run/v1
+  HARNESS_INFERENCE_MODEL: anthropic-claude-4.5-sonnet
+
+secrets:
+  HARNESS_INFERENCE_API_KEY:
+    source: tenantSecret          # filled at create with --secret HARNESS_INFERENCE_API_KEY=@path
+  # Only if your repository is private:
+  # GITHUB_TOKEN: oauth/github    # after `doctl harness-runtime auth github`
+
+# Action Gateway: DigitalOcean's managed tool catalog. Uncomment, and
+# my_agent/tools.py hands the selected tools to the agent. With 10 or fewer
+# individual tools selected, they are preloaded for you, so the graph sees
+# them by name. Slugs are provider-qualified (exa_web_search, not web_search).
+# tools:
+#   - do.actions: [exa_web_search]
+# permissions:
+#   default: deny
+#   rules:
+#     - tool: do.actions/exa_web_search
+#       action: allow
+
+# Absent means unrestricted egress. When you set a list, pypi.org and
+# files.pythonhosted.org are added for you so dependencies still install:
+# egress:
+#   - inference.do-ai.run

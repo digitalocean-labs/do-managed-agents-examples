@@ -1,0 +1,8 @@
+# Installed by the platform at session boot (pip install -r requirements.txt).
+# The langgraph image already has langgraph-cli[inmem], langgraph and
+# langchain-core; list everything your graph imports anyway.
+langgraph>=0.2
+langchain-core>=0.3
+langchain-openai>=0.2
+# Action Gateway tools (my_agent/tools.py). Not in the image.
+langchain-mcp-adapters>=0.1
