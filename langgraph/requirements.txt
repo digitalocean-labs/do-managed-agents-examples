@@ -3,6 +3,6 @@
 # langchain-core; list everything your graph imports anyway.
 langgraph>=0.2
 langchain-core>=0.3
-langchain-openai>=0.2
+langchain-openai>=1.8.7
 # Action Gateway tools (my_agent/tools.py). Not in the image.
 langchain-mcp-adapters>=0.1
