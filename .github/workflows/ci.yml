@@ -16,7 +16,7 @@ jobs:
         working-directory: ${{ matrix.example }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"   # the Python in the crewai and langgraph images
           cache: pip
